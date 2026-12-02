@@ -3,19 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Trusted</title>
 
-        <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
-
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body>
 
-        <h1>Trusted</h1>
+<body class="bg-slate-100 min-h-screen">
 
-    <p>Website Phishing Risk Assessment</p>
+    <nav class="bg-slate-900 text-white px-8 py-4">
+        <h1 class="text-2xl font-bold">Trusted</h1>
+    </nav>
 
-    <p>Check the potential security risks of a website.</p>
-    
+    <main class="max-w-3xl mx-auto mt-24 px-6 text-center">
+
+        <h2 class="text-4xl font-bold text-slate-900">
+            Can you trust this website?
+        </h2>
+
+        <p class="mt-4 text-slate-600">
+            Assess the potential phishing risk of a website.
+        </p>
+
+    </main>
+
 </body>
 </html>
