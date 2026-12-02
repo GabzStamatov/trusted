@@ -1,11 +1,18 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 
 app = Flask(__name__)
 
 
 @app.route("/")
 def home():
-    return render_template("index.html")  # first page that comes up
+    return render_template("index.html")
+
+
+@app.route("/scan", methods=["POST"])
+def scan():
+    url = request.form.get("url", "")
+
+    return f"Submitted URL: {url}", 200, {"Content-Type": "text.plain; charset=utf-8"}
 
 
 if __name__ == "__main__":
