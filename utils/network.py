@@ -35,7 +35,7 @@ def fetch_headers(url):
     raw_socket = None
 
     try:
-        raw_socket = socket.create_connection(
+        raw_socket = socket.create_connection( # Runs, it establishes a TCP connection.
             (ip, port),
             timeout=TIMEOUT,
         )
