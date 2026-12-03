@@ -10,4 +10,7 @@ def check_https(url, network_result):
     if network_result is None:
         return None
 
+    if network_result.get("status_code") is None:
+        return None
+
     return True

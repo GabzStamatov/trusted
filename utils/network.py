@@ -33,6 +33,7 @@ def fetch_headers(url):
 
     connection = None
     raw_socket = None
+    certificate_valid = None
 
     try:
         raw_socket = socket.create_connection( # Runs, it establishes a TCP connection.
@@ -49,12 +50,14 @@ def fetch_headers(url):
         if scheme == "https":
             context = ssl.create_default_context(
                 cafile=certifi.where(),
+                
             )
 
             connection.sock = context.wrap_socket(
                 raw_socket,
                 server_hostname=hostname,
             )
+            certificate_valid = True
         else:
             connection.sock = raw_socket
 
@@ -63,13 +66,26 @@ def fetch_headers(url):
         response = connection.getresponse()
 
         return {
+            "certificate_valid": certificate_valid,
             "status_code": response.status,
             "headers": {name.lower(): value for name, value in response.getheaders()},
         }
 
+    except ssl.SSLCertVerificationError:
+        return {
+            "certificate_valid": False,
+            "status_code": None,
+            "headers": {},
+        }
+        
     except (OSError, ValueError, http.client.HTTPException) as error:
         print(f"Network error: {type(error).__name__}: {error}")
-        return None
+
+        return {
+            "certificate_valid": certificate_valid,
+            "status_code": None,
+            "headers": {},
+        }
 
     finally:
         if connection is not None:
