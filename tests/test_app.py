@@ -8,6 +8,7 @@ def test_homepage():
     assert response.status_code == 200
     assert b"Trusted" in response.data
 
+
 def test_valid_scan(monkeypatch):
     monkeypatch.setattr(
         "app.is_public_destination",

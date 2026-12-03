@@ -47,12 +47,12 @@ def validate_url(
         return False
 
 
-def is_public_destination(url):
+def resolve_public_ips(url):
     try:
         hostname = urlsplit(url).hostname
 
         if not hostname:
-            return False
+            return []
 
         addresses = socket.getaddrinfo(
             hostname,
@@ -60,16 +60,22 @@ def is_public_destination(url):
             type=socket.SOCK_STREAM,
         )
 
-        if not addresses:
-            return False
+        public_ips = []
 
         for address in addresses:
             ip = ipaddress.ip_address(address[4][0])
 
-            if not ip.is_global or ip.is_multicast:
-                return False
+            if not ip.is_global or ip.is_multicast or ip.is_reserved:
+                return []
 
-        return True
+            if str(ip) not in public_ips:
+                public_ips.append(str(ip))
+
+        return public_ips
 
     except (OSError, ValueError):
-        return False
+        return []
+
+
+def is_public_destination(url):
+    return bool(resolve_public_ips(url))
