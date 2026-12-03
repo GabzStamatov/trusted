@@ -13,7 +13,8 @@ def test_http_url():
 
 def test_https_connection_failure():
     assert check_https("https://example.com", None) is None
-    
+
+
 def test_https_invalid_certificate():
     result = {
         "certificate_valid": False,

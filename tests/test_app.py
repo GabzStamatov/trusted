@@ -15,6 +15,15 @@ def test_valid_scan(monkeypatch):
         lambda url: True,
     )
 
+    monkeypatch.setattr(
+        "app.fetch_headers",
+        lambda url: {
+            "certificate_valid": True,
+            "status_code": 200,
+            "headers": {},
+        },
+    )
+
     client = app.test_client()
 
     response = client.post(
@@ -24,7 +33,9 @@ def test_valid_scan(monkeypatch):
 
     assert response.status_code == 200
     assert b"https://google.com" in response.data
-    assert b"URL validation successful" in response.data
+    assert b"Security Indicators" in response.data
+    assert b"An HTTPS request was completed successfully." in response.data
+    assert b"The website's certificate passed verification." in response.data
 
 
 def test_invalid_scan():
@@ -60,3 +71,86 @@ def test_empty_scan():
     )
 
     assert response.status_code == 400
+
+
+def test_invalid_certificate_scan(monkeypatch):
+    monkeypatch.setattr(
+        "app.is_public_destination",
+        lambda url: True,
+    )
+
+    monkeypatch.setattr(
+        "app.fetch_headers",
+        lambda url: {
+            "certificate_valid": False,
+            "status_code": None,
+            "headers": {},
+        },
+    )
+
+    client = app.test_client()
+
+    response = client.post(
+        "/scan",
+        data={"url": "https://example.com"},
+    )
+
+    assert response.status_code == 200
+    assert b"Not confirmed" in response.data
+    assert b"The website's certificate failed verification." in response.data
+
+
+def test_http_scan(monkeypatch):
+    monkeypatch.setattr(
+        "app.is_public_destination",
+        lambda url: True,
+    )
+
+    monkeypatch.setattr(
+        "app.fetch_headers",
+        lambda url: {
+            "certificate_valid": None,
+            "status_code": 200,
+            "headers": {},
+        },
+    )
+
+    client = app.test_client()
+
+    response = client.post(
+        "/scan",
+        data={"url": "http://example.com"},
+    )
+
+    assert response.status_code == 200
+    assert b"The submitted URL uses HTTP instead of HTTPS." in response.data
+    assert b"Not applicable" in response.data
+
+
+def test_network_failure_scan(monkeypatch):
+    monkeypatch.setattr(
+        "app.is_public_destination",
+        lambda url: True,
+    )
+
+    monkeypatch.setattr(
+        "app.fetch_headers",
+        lambda url: {
+            "certificate_valid": None,
+            "status_code": None,
+            "headers": {},
+        },
+    )
+
+    client = app.test_client()
+
+    response = client.post(
+        "/scan",
+        data={"url": "https://example.com"},
+    )
+
+    assert response.status_code == 200
+    assert b"A successful HTTPS request could not be confirmed." in response.data
+    assert (
+        b"The website's certificate validity could not be determined." in response.data
+    )

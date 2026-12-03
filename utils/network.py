@@ -36,7 +36,7 @@ def fetch_headers(url):
     certificate_valid = None
 
     try:
-        raw_socket = socket.create_connection( # Runs, it establishes a TCP connection.
+        raw_socket = socket.create_connection(  # Runs, it establishes a TCP connection.
             (ip, port),
             timeout=TIMEOUT,
         )
@@ -50,7 +50,6 @@ def fetch_headers(url):
         if scheme == "https":
             context = ssl.create_default_context(
                 cafile=certifi.where(),
-                
             )
 
             connection.sock = context.wrap_socket(
@@ -77,7 +76,7 @@ def fetch_headers(url):
             "status_code": None,
             "headers": {},
         }
-        
+
     except (OSError, ValueError, http.client.HTTPException) as error:
         print(f"Network error: {type(error).__name__}: {error}")
 
