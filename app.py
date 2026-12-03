@@ -21,18 +21,30 @@ def scan():
     try:
         normalised_url = normalise_url(url)
     except ValueError:
-        return "Invalid URL.", 400
+        return render_template(
+            "results.html",
+            url=url,
+            error="Invalid URL.",
+        ), 400
 
     if not validate_url(normalised_url):
-        return "Invalid URL.", 400
+        return render_template(
+            "results.html",
+            url=normalised_url,
+            error="Invalid URL. Please enter a valid website address.",
+        ), 400
 
     if not is_public_destination(normalised_url):
-        return "Destination is not permitted or could not be resolved.", 400
+        return render_template(
+            "results.html",
+            url=normalised_url,
+            error="Destination is not permitted or could not be resolved.",
+        ), 400
 
-    return (
-        f"URL accepted: {normalised_url}",
-        200,
-        {"Content-Type": "text/plain; charset=utf-8"},
+    return render_template(
+        "results.html",
+        url=normalised_url,
+        error=None,
     )
 
 
