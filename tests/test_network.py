@@ -1,8 +1,7 @@
+import ssl
 from unittest.mock import Mock
 
 from utils.network import fetch_headers
-
-import ssl
 
 
 def test_blocked_destination(monkeypatch):
@@ -43,7 +42,8 @@ def test_connection_timeout(monkeypatch):
     assert result["certificate_valid"] is None
     assert result["status_code"] is None
     assert result["headers"] == {}
-    
+
+
 def test_successful_https_connection(monkeypatch):
     monkeypatch.setattr(
         "utils.network.resolve_public_ips",
@@ -76,7 +76,8 @@ def test_successful_https_connection(monkeypatch):
     assert result["certificate_valid"] is True
     assert result["status_code"] == 200
     assert result["headers"]["content-type"] == "text/html"
-    
+
+
 def test_successful_https_connection(monkeypatch):
     monkeypatch.setattr(
         "utils.network.resolve_public_ips",
@@ -109,7 +110,8 @@ def test_successful_https_connection(monkeypatch):
     assert result["certificate_valid"] is True
     assert result["status_code"] == 200
     assert result["headers"]["content-type"] == "text/html"
-    
+
+
 def test_certificate_verification_failure(monkeypatch):
     monkeypatch.setattr(
         "utils.network.resolve_public_ips",
@@ -136,7 +138,8 @@ def test_certificate_verification_failure(monkeypatch):
     assert result["certificate_valid"] is False
     assert result["status_code"] is None
     assert result["headers"] == {}
-    
+
+
 def test_request_failure_after_tls_verification(monkeypatch):
     monkeypatch.setattr(
         "utils.network.resolve_public_ips",
@@ -154,9 +157,7 @@ def test_request_failure_after_tls_verification(monkeypatch):
     )
 
     connection = Mock()
-    connection.request.side_effect = TimeoutError(
-        "Request timed out"
-    )
+    connection.request.side_effect = TimeoutError("Request timed out")
 
     monkeypatch.setattr(
         "utils.network.http.client.HTTPConnection",
