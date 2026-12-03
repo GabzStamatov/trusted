@@ -1,7 +1,9 @@
+import ipaddress
+import socket
 from urllib.parse import urlsplit
 
 
-def normalise_url(url): # Formats the submitted URL.
+def normalise_url(url):  # Formats the submitted URL.
     url = url.strip()
 
     if not url:
@@ -15,7 +17,9 @@ def normalise_url(url): # Formats the submitted URL.
     return url
 
 
-def validate_url(url): # Checks if the formatted URL meets our preliminary requirements.
+def validate_url(
+    url,
+):  # Checks if the formatted URL meets our preliminary requirements.
     try:
         parsed_url = urlsplit(url)
 
@@ -40,4 +44,32 @@ def validate_url(url): # Checks if the formatted URL meets our preliminary requi
         return True
 
     except ValueError:
+        return False
+
+
+def is_public_destination(url):
+    try:
+        hostname = urlsplit(url).hostname
+
+        if not hostname:
+            return False
+
+        addresses = socket.getaddrinfo(
+            hostname,
+            None,
+            type=socket.SOCK_STREAM,
+        )
+
+        if not addresses:
+            return False
+
+        for address in addresses:
+            ip = ipaddress.ip_address(address[4][0])
+
+            if not ip.is_global or ip.is_multicast:
+                return False
+
+        return True
+
+    except (OSError, ValueError):
         return False
